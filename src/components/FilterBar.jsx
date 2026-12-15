@@ -28,44 +28,44 @@ export default function FilterBar({
   }
 
   return (
-    <section className="bg-white rounded-2xl border border-slate-200/80 shadow-[0_2px_10px_rgba(15,23,42,0.03)] px-4 sm:px-5 py-3.5">
+    <section className="bg-white rounded-2xl border border-slate-200/80 shadow-[0_2px_10px_rgba(15,23,42,0.03)] px-3.5 sm:px-5 py-3 sm:py-3.5">
       <div className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
-        {/* Dropdowns */}
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-400 mr-1">
+        {/* Dropdowns: grid rapi di HP, flex di desktop */}
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3">
+          <div className="hidden sm:inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-400 mr-1">
             <Filter className="w-3.5 h-3.5 text-[#0077b6]" />
             <span>Filter</span>
           </div>
 
           {/* Tahun */}
-          <label className="inline-flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 focus-within:border-sky-400 focus-within:ring-2 focus-within:ring-sky-100 transition">
-            <Calendar className="w-3.5 h-3.5 text-slate-400" />
-            <span className="text-[11px] font-bold uppercase tracking-wide text-slate-500">
+          <label className="flex items-center justify-between sm:justify-start gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 sm:py-1.5 focus-within:border-sky-400 focus-within:ring-2 focus-within:ring-sky-100 transition">
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-500">
+              <Calendar className="w-3.5 h-3.5 text-slate-400 hidden sm:inline" />
               Tahun
             </span>
             <select
               value={tahun}
               onChange={(e) => setTahun(e.target.value)}
-              className="bg-transparent text-sm font-semibold text-slate-800 focus:outline-none cursor-pointer pr-1"
+              className="bg-transparent text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none cursor-pointer pr-1"
             >
               {availableYears.map((t) => (
                 <option key={t} value={t}>
                   {t}
                 </option>
               ))}
-              <option value="all">Semua tahun</option>
+              <option value="all">Semua</option>
             </select>
           </label>
 
           {/* Bulan */}
-          <label className="inline-flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 focus-within:border-sky-400 focus-within:ring-2 focus-within:ring-sky-100 transition">
+          <label className="flex items-center justify-between sm:justify-start gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 sm:py-1.5 focus-within:border-sky-400 focus-within:ring-2 focus-within:ring-sky-100 transition">
             <span className="text-[11px] font-bold uppercase tracking-wide text-slate-500">
               Bulan
             </span>
             <select
               value={bulan}
               onChange={(e) => setBulan(e.target.value)}
-              className="bg-transparent text-sm font-semibold text-slate-800 focus:outline-none cursor-pointer pr-1"
+              className="bg-transparent text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none cursor-pointer pr-1"
             >
               {BULAN_OPTIONS.map((b) => (
                 <option key={b.value} value={b.value}>
@@ -75,16 +75,16 @@ export default function FilterBar({
             </select>
           </label>
 
-          {/* ULP */}
-          <label className="inline-flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 focus-within:border-sky-400 focus-within:ring-2 focus-within:ring-sky-100 transition">
-            <Building2 className="w-3.5 h-3.5 text-slate-400" />
-            <span className="text-[11px] font-bold uppercase tracking-wide text-slate-500">
+          {/* ULP: full width di HP */}
+          <label className="col-span-2 sm:col-span-1 flex items-center justify-between sm:justify-start gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 sm:py-1.5 focus-within:border-sky-400 focus-within:ring-2 focus-within:ring-sky-100 transition">
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-500 shrink-0">
+              <Building2 className="w-3.5 h-3.5 text-slate-400" />
               ULP
             </span>
             <select
               value={selectedUlp}
               onChange={(e) => setSelectedUlp(e.target.value)}
-              className="bg-transparent text-sm font-semibold text-slate-800 focus:outline-none cursor-pointer pr-1 max-w-[210px]"
+              className="bg-transparent text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none cursor-pointer pr-1 truncate max-w-[220px]"
             >
               <option value="all">Semua ULP (UP3)</option>
               {ulpList.map((u) => (
@@ -99,18 +99,17 @@ export default function FilterBar({
             <button
               type="button"
               onClick={handleReset}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-sky-700 bg-sky-50 hover:bg-sky-100 border border-sky-200/80 transition cursor-pointer"
+              className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-xl text-xs font-semibold text-sky-700 bg-sky-50 hover:bg-sky-100 border border-sky-200/80 transition cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
-              Reset
+              Reset Filter
             </button>
           )}
         </div>
 
         {/* Period Info */}
-        <p className="text-xs text-slate-500 flex flex-wrap items-center gap-1.5">
-          <span>Periode menurut tanggal lapor</span>
-          <span className="text-slate-300">·</span>
+        <p className="text-[11px] sm:text-xs text-slate-500 flex flex-wrap items-center gap-1.5">
+          <span>Periode:</span>
           <span className="font-semibold text-slate-700">
             {tahun === 'all' ? 'Semua tahun' : `Tahun ${tahun}`}
           </span>

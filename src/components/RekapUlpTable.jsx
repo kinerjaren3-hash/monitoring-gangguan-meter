@@ -27,21 +27,134 @@ export default function RekapUlpTable({
   return (
     <section className="bg-white rounded-2xl border border-slate-200/80 shadow-[0_2px_12px_rgba(15,23,42,0.04)] overflow-hidden">
       {/* Header */}
-      <div className="px-5 sm:px-6 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div className="px-4 sm:px-6 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div>
-          <h2 className="text-base font-bold text-slate-900">Rekap per ULP</h2>
+          <h2 className="text-sm sm:text-base font-bold text-slate-900">Rekap per ULP</h2>
           <p className="text-xs text-slate-500 mt-0.5">
             Dibaca langsung dari 8 sheet ULP (KOTIM s.d. KERINCI) dan stok meter dummy dari sheet MON kolom C.
           </p>
         </div>
         <div className="inline-flex items-center gap-1.5 text-xs font-medium text-sky-700 bg-sky-50 px-3 py-1.5 rounded-xl border border-sky-100 self-start sm:self-auto">
           <MousePointerClick className="w-3.5 h-3.5" />
-          <span>Klik baris untuk memfilter ULP</span>
+          <span>Ketuk ULP untuk memfilter</span>
         </div>
       </div>
 
-      {/* Responsive Table */}
-      <div className="overflow-x-auto">
+      {/* Tampilan Mobile: Kartu Ringkas per ULP (nyaman di layar HP tanpa scroll samping) */}
+      <div className="md:hidden divide-y divide-slate-100">
+        {ulpRows.map((row) => {
+          const isSelected = selectedUlp === row.unitup
+          return (
+            <button
+              key={row.unitup}
+              type="button"
+              onClick={() =>
+                onSelectUlp(selectedUlp === row.unitup ? 'all' : row.unitup)
+              }
+              className={`w-full text-left p-4 transition cursor-pointer ${
+                isSelected ? 'bg-sky-50/90' : 'hover:bg-slate-50'
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2 mb-2.5">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <span className="text-xs font-medium text-slate-400 tabular-nums">
+                    {row.unitup}
+                  </span>
+                  <span className="text-sm font-bold text-slate-900 truncate">
+                    {row.namaUlp}
+                  </span>
+                </div>
+                <span
+                  className={`shrink-0 px-2 py-0.5 rounded-full text-[11px] font-bold tabular-nums ${pctBadgeClass(
+                    row.sudahPct,
+                    row.laporan
+                  )}`}
+                >
+                  {row.laporan > 0 ? formatPercent(row.sudahDiganti, row.laporan) : 'Kosong'}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-4 gap-2 text-center">
+                <div className="bg-slate-50 rounded-lg py-1.5 px-1">
+                  <div className="text-[10px] text-slate-500">Laporan</div>
+                  <div className="text-xs font-extrabold text-slate-900 tabular-nums">
+                    {formatNumber(row.laporan)}
+                  </div>
+                </div>
+                <div className="bg-emerald-50/70 rounded-lg py-1.5 px-1">
+                  <div className="text-[10px] text-emerald-700">Diganti</div>
+                  <div className="text-xs font-extrabold text-emerald-800 tabular-nums">
+                    {formatNumber(row.sudahDiganti)}
+                  </div>
+                </div>
+                <div className="bg-rose-50/70 rounded-lg py-1.5 px-1">
+                  <div className="text-[10px] text-rose-700">Belum</div>
+                  <div className="text-xs font-extrabold text-rose-800 tabular-nums">
+                    {formatNumber(row.belumTotal)}
+                  </div>
+                </div>
+                <div className="bg-teal-50/70 rounded-lg py-1.5 px-1">
+                  <div className="text-[10px] text-teal-700">Stok Dummy</div>
+                  <div className="text-xs font-extrabold text-teal-800 tabular-nums">
+                    {formatNumber(row.stokDummy)}
+                  </div>
+                </div>
+              </div>
+
+              {row.laporan > 0 && (
+                <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[11px] text-slate-500">
+                  <span className="tabular-nums">
+                    Dummy: <strong className="text-slate-700">{formatNumber(row.pasangDummy)}</strong> · Sambung:{' '}
+                    <strong className="text-slate-700">{formatNumber(row.sambungLangsung)}</strong>
+                  </span>
+                  <span className="tabular-nums">
+                    Belum PDL: <strong className="text-amber-700">{formatNumber(row.pdlBelum)}</strong>
+                  </span>
+                </div>
+              )}
+            </button>
+          )
+        })}
+
+        {/* Mobile Total UP3 */}
+        <div className="p-4 bg-[#0f2942] text-white">
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-sm font-extrabold">TOTAL UP3 PEKANBARU</span>
+            <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-400/20 text-amber-200 tabular-nums">
+              {totalSudahPct.toFixed(1).replace('.', ',')}% diganti
+            </span>
+          </div>
+          <div className="grid grid-cols-4 gap-2 text-center">
+            <div className="bg-white/10 rounded-lg py-1.5 px-1">
+              <div className="text-[10px] text-slate-300">Laporan</div>
+              <div className="text-xs font-extrabold tabular-nums">
+                {formatNumber(summary.laporan)}
+              </div>
+            </div>
+            <div className="bg-white/10 rounded-lg py-1.5 px-1">
+              <div className="text-[10px] text-emerald-200">Diganti</div>
+              <div className="text-xs font-extrabold tabular-nums">
+                {formatNumber(summary.sudahDiganti)}
+              </div>
+            </div>
+            <div className="bg-white/10 rounded-lg py-1.5 px-1">
+              <div className="text-[10px] text-rose-200">Belum</div>
+              <div className="text-xs font-extrabold tabular-nums">
+                {formatNumber(summary.belumTotal)}
+              </div>
+            </div>
+            <div className="bg-white/10 rounded-lg py-1.5 px-1">
+              <div className="text-[10px] text-teal-200">Stok</div>
+              <div className="text-xs font-extrabold tabular-nums">
+                {formatNumber(summary.stokDummy)}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Tampilan Desktop/Tablet: Tabel Lengkap */}
+      <div className="hidden md:block overflow-x-auto">
         <table className="w-full text-left border-collapse min-w-[1120px]">
           <thead>
             <tr className="bg-slate-50/90 border-b border-slate-200/70 text-[10px] font-bold uppercase tracking-wider text-slate-500">

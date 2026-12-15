@@ -11,21 +11,21 @@ export default function AgingUlpChart({
   const maxVal = Math.max(...sorted.map((r) => r.belumTotal), 1)
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200/80 shadow-[0_2px_12px_rgba(15,23,42,0.04)] p-5 sm:p-6 flex flex-col justify-between">
+    <div className="bg-white rounded-2xl border border-slate-200/80 shadow-[0_2px_12px_rgba(15,23,42,0.04)] p-4 sm:p-6 flex flex-col justify-between">
       <div>
         <div className="flex items-start justify-between gap-2 mb-3">
           <div>
-            <h2 className="text-base font-bold text-slate-900">
+            <h2 className="text-sm sm:text-base font-bold text-slate-900">
               Belum diganti per ULP, menurut umur
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
-              Umur = hari sejak tanggal lapor sampai hari ini. Klik ULP untuk memfilter.
+              Umur = hari sejak tanggal lapor sampai hari ini. Ketuk ULP untuk memfilter.
             </p>
           </div>
         </div>
 
         {/* Legend */}
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 mb-5 text-xs font-medium text-slate-600">
+        <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 mb-4 sm:mb-5 text-[11px] sm:text-xs font-medium text-slate-600">
           <span className="inline-flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-sm bg-[#fca5a5]" />
             ≤ 3 hari
@@ -41,7 +41,7 @@ export default function AgingUlpChart({
         </div>
 
         {/* Horizontal segmented bars */}
-        <div className="space-y-3">
+        <div className="space-y-2.5 sm:space-y-3">
           {sorted.map((row) => {
             const isSelected = selectedUlp === row.unitup
             const le3W = (row.belumLe3 / maxVal) * 100
@@ -56,13 +56,13 @@ export default function AgingUlpChart({
                   onSelectUlp(selectedUlp === row.unitup ? 'all' : row.unitup)
                 }
                 title={`${row.namaUlp}: ≤3 hr (${row.belumLe3}), 4–6 hr (${row.belum4to6}), ≥7 hr (${row.belumGe7})`}
-                className={`w-full text-left grid grid-cols-[135px_1fr_42px] sm:grid-cols-[150px_1fr_48px] items-center gap-3 px-2 py-1.5 -mx-2 rounded-xl transition cursor-pointer ${
+                className={`w-full text-left grid grid-cols-[112px_1fr_36px] sm:grid-cols-[150px_1fr_48px] items-center gap-2.5 sm:gap-3 px-2 py-1.5 -mx-2 rounded-xl transition cursor-pointer ${
                   isSelected
                     ? 'bg-sky-50 ring-1 ring-sky-200'
                     : 'hover:bg-slate-50'
                 }`}
               >
-                <span className="text-xs font-semibold text-slate-700 truncate">
+                <span className="text-[11px] sm:text-xs font-semibold text-slate-700 truncate">
                   {row.namaUlp}
                 </span>
 

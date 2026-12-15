@@ -50,21 +50,21 @@ export default function TrendChart({ data, tahun, selectedUlpName, onSelectMonth
   )
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200/80 shadow-[0_2px_12px_rgba(15,23,42,0.04)] p-5 sm:p-6 flex flex-col">
-      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 mb-4">
+    <div className="bg-white rounded-2xl border border-slate-200/80 shadow-[0_2px_12px_rgba(15,23,42,0.04)] p-4 sm:p-6 flex flex-col">
+      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2.5 sm:gap-3 mb-4">
         <div>
           <div className="flex items-center gap-2">
-            <h2 className="text-base font-bold text-slate-900">
+            <h2 className="text-sm sm:text-base font-bold text-slate-900">
               Tren laporan gangguan per bulan
             </h2>
           </div>
           <p className="text-xs text-slate-500 mt-0.5">
-            Tahun {tahun}, {selectedUlpName}, ditumpuk menurut tindak lanjut. Arahkan kursor ke batang untuk rinciannya.
+            Tahun {tahun}, {selectedUlpName}, ditumpuk menurut tindak lanjut.
           </p>
         </div>
 
         {peak.total > 0 && (
-          <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-50 border border-sky-100 text-xs text-sky-800 shrink-0">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-50 border border-sky-100 text-xs text-sky-800 shrink-0 self-start">
             <TrendingUp className="w-3.5 h-3.5 text-sky-600" />
             <span>
               Puncak: <strong>{peak.label}</strong> ({formatNumber(peak.total)})
@@ -74,7 +74,7 @@ export default function TrendChart({ data, tahun, selectedUlpName, onSelectMonth
       </div>
 
       {/* Custom Legend */}
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 mb-4 text-xs font-medium text-slate-600">
+      <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 mb-3 sm:mb-4 text-[11px] sm:text-xs font-medium text-slate-600">
         <span className="inline-flex items-center gap-1.5">
           <span className="w-2.5 h-2.5 rounded-sm bg-[#2563eb]" />
           Pasang dummy
@@ -94,7 +94,7 @@ export default function TrendChart({ data, tahun, selectedUlpName, onSelectMonth
       </div>
 
       {/* Bar Chart */}
-      <div className="h-[290px] w-full">
+      <div className="h-[230px] sm:h-[290px] w-full">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart
             data={data}

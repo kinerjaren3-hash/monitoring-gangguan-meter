@@ -154,7 +154,7 @@ export default function App() {
         onRefresh={handleRefresh}
       />
 
-      <main className="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
+      <main className="flex-1 max-w-[1440px] w-full mx-auto px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-4 sm:space-y-5">
         {initialLoading && (
           <div className="p-4 rounded-2xl bg-sky-50 border border-sky-200/80 text-sky-800 text-xs sm:text-sm flex items-center gap-2.5">
             <Loader2 className="w-4 h-4 animate-spin text-sky-600 shrink-0" />
