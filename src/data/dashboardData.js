@@ -34,6 +34,16 @@ export function formatPercent(num, den) {
   return `${((num / den) * 100).toFixed(1).replace('.', ',')}%`
 }
 
+export function classifyKelompokGangguan(raw) {
+  const s = (raw || '').toUpperCase().trim()
+  const hasKwh = s.includes('KWH') || s.includes('METER')
+  const hasMcb = s.includes('MCB') || s.includes('MCCB') || s.includes('PEMBATAS')
+  if (hasKwh && hasMcb) return 'kwhDanMcb'
+  if (hasKwh) return 'kwhMeter'
+  if (hasMcb) return 'mcbMccb'
+  return 'lainnya'
+}
+
 /**
  * Mengagregasi seluruh metrik dashboard langsung dari data real Google Sheets
  * (8 sheet ULP + stok meter dummy dari sheet MON / Supabase).
@@ -66,7 +76,7 @@ export function buildDashboardMetrics({
     }
   })
 
-  // Filter laporan berdasarkan Tahun & Bulan (untuk Rekap per ULP & Aging per ULP)
+  // Filter laporan berdasarkan Tahun & Bulan
   const periodRecords = sheetRecords.filter((r) => {
     if (tahun !== 'all') {
       if (r.tahun !== null && String(r.tahun) !== String(tahun)) return false
@@ -106,10 +116,22 @@ export function buildDashboardMetrics({
       stokDummy: stok,
       dummyTerpasang,
       sisaDummy: Math.max(0, stok - dummyTerpasang),
+      // Pemisahan KWH Meter vs MCB/MCCB
+      kwhTotal: 0,
+      kwhSudah: 0,
+      kwhBelum: 0,
+      mcbTotal: 0,
+      mcbSudah: 0,
+      mcbBelum: 0,
+      kwhMcbTotal: 0,
+      kwhMcbSudah: 0,
+      kwhMcbBelum: 0,
+      kelompokLainTotal: 0,
+      kelompokLainSudah: 0,
+      kelompokLainBelum: 0,
     }
   })
 
-  const penyebabMap = {}
   const kelompokMap = {}
   const overdueRecords = []
 
@@ -117,11 +139,32 @@ export function buildDashboardMetrics({
     const bucket = byUlp[r.unitup]
     if (!bucket) return
 
+    const kelompokKategori = classifyKelompokGangguan(r.kelompokGangguan)
+
     bucket.laporan += 1
     if (r.tindakLanjut === 'pasangDummy') bucket.pasangDummy += 1
     else if (r.tindakLanjut === 'sambungLangsung') bucket.sambungLangsung += 1
     else if (r.tindakLanjut === 'padam') bucket.padam += 1
     else bucket.lainnya += 1
+
+    // Hitung pemisahan KWH Meter vs MCB/MCCB
+    if (kelompokKategori === 'kwhMeter') {
+      bucket.kwhTotal += 1
+      if (r.sudahDiganti) bucket.kwhSudah += 1
+      else bucket.kwhBelum += 1
+    } else if (kelompokKategori === 'mcbMccb') {
+      bucket.mcbTotal += 1
+      if (r.sudahDiganti) bucket.mcbSudah += 1
+      else bucket.mcbBelum += 1
+    } else if (kelompokKategori === 'kwhDanMcb') {
+      bucket.kwhMcbTotal += 1
+      if (r.sudahDiganti) bucket.kwhMcbSudah += 1
+      else bucket.kwhMcbBelum += 1
+    } else {
+      bucket.kelompokLainTotal += 1
+      if (r.sudahDiganti) bucket.kelompokLainSudah += 1
+      else bucket.kelompokLainBelum += 1
+    }
 
     const inUlpFilter = selectedUlp === 'all' || r.unitup === selectedUlp
 
@@ -147,6 +190,7 @@ export function buildDashboardMetrics({
       if (inUlpFilter) {
         overdueRecords.push({
           ...r,
+          kelompokKategori,
           ageDays,
         })
       }
@@ -155,9 +199,6 @@ export function buildDashboardMetrics({
     if (inUlpFilter) {
       const causeKey = (r.kelompokGangguan || 'Belum dikategorikan').trim()
       kelompokMap[causeKey] = (kelompokMap[causeKey] || 0) + 1
-
-      const detailKey = (r.alasanGanti || causeKey).trim()
-      penyebabMap[detailKey] = (penyebabMap[detailKey] || 0) + 1
     }
   })
 
@@ -258,6 +299,18 @@ function aggregateSummary(rows) {
       acc.stokDummy += r.stokDummy
       acc.dummyTerpasang += r.dummyTerpasang
       acc.sisaDummy += r.sisaDummy
+      acc.kwhTotal += r.kwhTotal
+      acc.kwhSudah += r.kwhSudah
+      acc.kwhBelum += r.kwhBelum
+      acc.mcbTotal += r.mcbTotal
+      acc.mcbSudah += r.mcbSudah
+      acc.mcbBelum += r.mcbBelum
+      acc.kwhMcbTotal += r.kwhMcbTotal
+      acc.kwhMcbSudah += r.kwhMcbSudah
+      acc.kwhMcbBelum += r.kwhMcbBelum
+      acc.kelompokLainTotal += r.kelompokLainTotal
+      acc.kelompokLainSudah += r.kelompokLainSudah
+      acc.kelompokLainBelum += r.kelompokLainBelum
       return acc
     },
     {
@@ -277,6 +330,18 @@ function aggregateSummary(rows) {
       stokDummy: 0,
       dummyTerpasang: 0,
       sisaDummy: 0,
+      kwhTotal: 0,
+      kwhSudah: 0,
+      kwhBelum: 0,
+      mcbTotal: 0,
+      mcbSudah: 0,
+      mcbBelum: 0,
+      kwhMcbTotal: 0,
+      kwhMcbSudah: 0,
+      kwhMcbBelum: 0,
+      kelompokLainTotal: 0,
+      kelompokLainSudah: 0,
+      kelompokLainBelum: 0,
     }
   )
 }

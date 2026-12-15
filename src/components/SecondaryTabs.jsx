@@ -14,20 +14,35 @@ import { getSheetUrl, MON_SHEET } from '../lib/googleSheets'
 
 export function BelumDigantiTab({ ulpRows, overdueRecords, summary }) {
   const [search, setSearch] = useState('')
+  const [kelompokFilter, setKelompokFilter] = useState('all')
   const [visibleCount, setVisibleCount] = useState(100)
 
   const overdueUlps = [...ulpRows]
     .filter((u) => u.belumTotal > 0)
     .sort((a, b) => b.belumGe7 - a.belumGe7 || b.belumTotal - a.belumTotal)
 
+  const kwhOverdueCount = overdueRecords.filter(
+    (r) => r.kelompokKategori === 'kwhMeter'
+  ).length
+  const mcbOverdueCount = overdueRecords.filter(
+    (r) => r.kelompokKategori === 'mcbMccb'
+  ).length
+
   const filteredRecords = overdueRecords.filter((r) => {
+    if (kelompokFilter === 'kwhMeter' && r.kelompokKategori !== 'kwhMeter') {
+      return false
+    }
+    if (kelompokFilter === 'mcbMccb' && r.kelompokKategori !== 'mcbMccb') {
+      return false
+    }
     if (!search.trim()) return true
     const q = search.toLowerCase()
     return (
       r.idPel.toLowerCase().includes(q) ||
       r.namaPlg.toLowerCase().includes(q) ||
       r.namaUlp.toLowerCase().includes(q) ||
-      r.tindakLanjutRaw.toLowerCase().includes(q)
+      r.tindakLanjutRaw.toLowerCase().includes(q) ||
+      r.kelompokGangguan.toLowerCase().includes(q)
     )
   })
 
@@ -137,27 +152,66 @@ export function BelumDigantiTab({ ulpRows, overdueRecords, summary }) {
 
           {/* Box Rincian Pelanggan Belum Diganti (Internal Scroll agar halaman tidak memanjang) */}
           <div className="bg-white rounded-2xl border border-slate-200/80 shadow-[0_2px_12px_rgba(15,23,42,0.04)] overflow-hidden flex flex-col">
-            <div className="px-4 sm:px-6 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-              <div>
-                <h3 className="text-sm sm:text-base font-bold text-slate-900">
-                  Rincian Pelanggan Belum Diganti ({formatNumber(filteredRecords.length)})
-                </h3>
-                <p className="text-xs text-slate-500">
-                  Scroll di dalam tabel ini untuk melihat seluruh daftar · diurutkan dari umur paling lama.
-                </p>
+            <div className="px-4 sm:px-6 py-4 border-b border-slate-100 flex flex-col gap-3">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div>
+                  <h3 className="text-sm sm:text-base font-bold text-slate-900">
+                    Rincian Pelanggan Belum Diganti ({formatNumber(filteredRecords.length)})
+                  </h3>
+                  <p className="text-xs text-slate-500">
+                    Scroll di dalam tabel ini untuk melihat seluruh daftar · pisahkan KWH Meter atau MCB/MCCB di bawah.
+                  </p>
+                </div>
+                <div className="relative w-full sm:w-72">
+                  <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    value={search}
+                    onChange={(e) => {
+                      setSearch(e.target.value)
+                      setVisibleCount(100)
+                    }}
+                    placeholder="Cari ID Pel, nama, ULP..."
+                    className="w-full pl-9 pr-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-sky-400 focus:ring-2 focus:ring-sky-100"
+                  />
+                </div>
               </div>
-              <div className="relative w-full sm:w-72">
-                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                <input
-                  type="text"
-                  value={search}
-                  onChange={(e) => {
-                    setSearch(e.target.value)
-                    setVisibleCount(100)
-                  }}
-                  placeholder="Cari ID Pel, nama, ULP..."
-                  className="w-full pl-9 pr-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-sky-400 focus:ring-2 focus:ring-sky-100"
-                />
+
+              {/* Filter cepat: Semua / KWH Meter / MCB / MCCB */}
+              <div className="flex flex-wrap items-center gap-2">
+                {[
+                  { id: 'all', label: 'Semua', count: overdueRecords.length },
+                  { id: 'kwhMeter', label: 'KWH Meter', count: kwhOverdueCount },
+                  { id: 'mcbMccb', label: 'MCB / MCCB', count: mcbOverdueCount },
+                ].map((opt) => {
+                  const active = kelompokFilter === opt.id
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => {
+                        setKelompokFilter(opt.id)
+                        setVisibleCount(100)
+                      }}
+                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer ${
+                        active
+                          ? 'bg-[#0f2942] text-white shadow-2xs'
+                          : 'bg-slate-100 text-slate-600 hover:bg-slate-200/70'
+                      }`}
+                    >
+                      <span>{opt.label}</span>
+                      <span
+                        className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold tabular-nums ${
+                          active
+                            ? 'bg-white/20 text-white'
+                            : 'bg-white text-slate-700'
+                        }`}
+                      >
+                        {formatNumber(opt.count)}
+                      </span>
+                    </button>
+                  )
+                })}
               </div>
             </div>
 

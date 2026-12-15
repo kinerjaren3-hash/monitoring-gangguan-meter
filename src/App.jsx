@@ -9,6 +9,7 @@ import KpiCards from './components/KpiCards'
 import TrendChart from './components/TrendChart'
 import AgingUlpChart from './components/AgingUlpChart'
 import RekapUlpTable from './components/RekapUlpTable'
+import KelompokGangguanTable from './components/KelompokGangguanTable'
 import {
   BelumDigantiTab,
   PenyebabTab,
@@ -212,6 +213,13 @@ export default function App() {
               onSelectUlp={setSelectedUlp}
               summary={metrics.summary}
             />
+
+            <KelompokGangguanTable
+              ulpRows={metrics.allUlpRows}
+              selectedUlp={selectedUlp}
+              onSelectUlp={setSelectedUlp}
+              summary={metrics.summary}
+            />
           </>
         )}
 
@@ -224,10 +232,18 @@ export default function App() {
         )}
 
         {activeTab === 'penyebab' && (
-          <PenyebabTab
-            penyebabList={metrics.penyebabList}
-            summary={metrics.summary}
-          />
+          <div className="space-y-5">
+            <KelompokGangguanTable
+              ulpRows={metrics.allUlpRows}
+              selectedUlp={selectedUlp}
+              onSelectUlp={setSelectedUlp}
+              summary={metrics.summary}
+            />
+            <PenyebabTab
+              penyebabList={metrics.penyebabList}
+              summary={metrics.summary}
+            />
+          </div>
         )}
 
         {activeTab === 'kualitas' && (
