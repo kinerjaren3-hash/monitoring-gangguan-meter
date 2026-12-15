@@ -1,122 +1,74 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useEffect, useState } from 'react'
+import { supabase } from './lib/supabase'
 
-function App() {
-  const [count, setCount] = useState(0)
+export default function App() {
+  const [ulpList, setUlpList] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [errorMsg, setErrorMsg] = useState('')
+
+  useEffect(() => {
+    async function fetchUlp() {
+      setLoading(true)
+      const { data, error } = await supabase
+        .from('ulp')
+        .select('*')
+        .order('unitup', { ascending: true })
+
+      if (error) {
+        setErrorMsg(error.message)
+      } else {
+        setUlpList(data ?? [])
+      }
+      setLoading(false)
+    }
+
+    fetchUlp()
+  }, [])
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <div className="min-h-screen bg-slate-50 p-8 font-sans">
+      <div className="max-w-2xl mx-auto bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+        <h1 className="text-2xl font-bold text-slate-800 mb-1">
+          Tes Koneksi Supabase · UP3 Pekanbaru
+        </h1>
+        <p className="text-sm text-slate-500 mb-6">
+          Menampilkan data tabel <code className="bg-slate-100 px-1.5 py-0.5 rounded">ulp</code> langsung dari Supabase.
+        </p>
 
-      <div className="ticks"></div>
+        {loading && (
+          <p className="text-slate-500">Memuat data dari Supabase...</p>
+        )}
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
+        {errorMsg && (
+          <div className="p-3 bg-red-50 border border-red-200 text-red-700 rounded-lg mb-4 text-sm">
+            <strong>Error:</strong> {errorMsg}
+          </div>
+        )}
+
+        {!loading && !errorMsg && ulpList.length === 0 && (
+          <div className="p-3 bg-amber-50 border border-amber-200 text-amber-800 rounded-lg text-sm">
+            Koneksi berhasil, tapi tabel <code>ulp</code> masih kosong (0 baris). Pastikan SQL di Tahap 3.2 sudah dijalankan di SQL Editor Supabase.
+          </div>
+        )}
+
+        {ulpList.length > 0 && (
+          <ul className="space-y-2">
+            {ulpList.map((u) => (
+              <li
+                key={u.unitup}
+                className="p-3 bg-slate-50 border border-slate-200 rounded-lg flex items-center justify-between"
+              >
+                <span className="text-slate-800">
+                  <strong className="text-sky-700">{u.unitup}</strong> · {u.nama_ulp}
+                </span>
+                <span className="text-sm font-medium text-slate-600">
+                  Stok Dummy: {u.stok_dummy}
+                </span>
+              </li>
+            ))}
           </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+        )}
+      </div>
+    </div>
   )
 }
-
-export default App
