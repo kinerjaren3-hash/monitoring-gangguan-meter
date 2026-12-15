@@ -52,13 +52,17 @@ export default function App() {
   const [lastUpdated, setLastUpdated] = useState(formatNowWib())
 
   const loadAllSources = useCallback(async () => {
+    const ulpPromise = supabase
+      ? supabase
+          .from('ulp')
+          .select('*')
+          .order('unitup', { ascending: true })
+          .then((res) => res)
+          .catch((err) => ({ data: null, error: err }))
+      : Promise.resolve({ data: null, error: new Error('Supabase env belum diset') })
+
     const [ulpRes, sheetRes] = await Promise.all([
-      supabase
-        .from('ulp')
-        .select('*')
-        .order('unitup', { ascending: true })
-        .then((res) => res)
-        .catch((err) => ({ data: null, error: err })),
+      ulpPromise,
       fetchAllSpreadsheetData()
         .then((data) => ({ data, error: null }))
         .catch((err) => ({ data: null, error: err })),
